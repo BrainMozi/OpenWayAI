@@ -1,0 +1,51 @@
+name: Pose baseline
+
+on:
+  push:
+    branches: [main, 'role-a/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Test and replay synthetic data
+        run: |
+          python -m unittest discover -s tests -v
+          python pose_replay.py validate fixtures/pose-synthetic.jsonl
+          python pose_replay.py summarize fixtures/pose-synthetic.jsonl
+          python pose_replay.py replay fixtures/pose-synthetic.jsonl > "$RUNNER_TEMP/openway-replayed.jsonl"
+          python pose_replay.py validate "$RUNNER_TEMP/openway-replayed.jsonl"
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build and check the Android app
+        working-directory: android
+        run: gradle --no-daemon assembleDebug lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openway-pose-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

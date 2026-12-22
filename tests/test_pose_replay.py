@@ -365,6 +365,21 @@ class FixtureTests(unittest.TestCase):
 
 
 class SummaryTests(TempFilesMixin, unittest.TestCase):
+    def test_half_hour_synthetic_roundtrip(self):
+        samples = (
+            make_record(source="synthetic", t_ns=i * 100_000_000,
+                        position_m=[i * 0.125, 0, 0])
+            if i % 100 < 80 else paused_record(i * 100_000_000, source="synthetic")
+            for i in range(18_000)
+        )
+        records = pr.load_records(self.write_records(samples))
+        summary = pr.summarize(records)
+        self.assertEqual(summary["sample_count"], 18_000)
+        self.assertEqual(summary["tracking_counts"], {"TRACKING": 14_400, "PAUSED": 3_600, "STOPPED": 0})
+        self.assertEqual(summary["tracked_path_m"], 1_777.5)
+        replay = self.write_raw("\n".join(pr.replay_lines(records)) + "\n", "replay.jsonl")
+        self.assertEqual(pr.load_records(replay), records)
+
     def test_tracked_path_does_not_bridge_pause(self):
         records = [
             make_record(t_ns=0, position_m=[0.0, 0.0, 0.0]),
