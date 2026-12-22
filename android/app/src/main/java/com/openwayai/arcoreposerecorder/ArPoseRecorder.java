@@ -181,6 +181,7 @@ final class ArPoseRecorder implements GLSurfaceView.Renderer {
         }
 
         Session s = session;
+        Session failedSession = null;
         if (s != null && sessionResumed) {
             synchronized (lock) {
                 try {
@@ -188,11 +189,14 @@ final class ArPoseRecorder implements GLSurfaceView.Renderer {
                 } catch (RuntimeException e) {
                     Log.e(TAG, "Failed to pause ARCore session", e);
                     postError("暂停 ARCore 会话失败: " + describe(e));
+                    failedSession = s;
+                    session = null;
                 } finally {
                     sessionResumed = false;
                 }
             }
         }
+        closeSessionAsync(failedSession);
 
         stopRecordingInternal("应用暂停");
     }
