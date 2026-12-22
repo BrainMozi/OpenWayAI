@@ -1,2 +1,13 @@
-# 仅屏蔽根目录下的过程性 Word 资料（01~09），其他 Word 文件仍可正常跟踪
+# 原始资料、真机记录和本地构建产物不进公开仓库。
 /0[1-9]*.docx
+/local-data/
+/out/
+__pycache__/
+*.py[cod]
+*.jsonl
+!/fixtures/pose-synthetic.jsonl
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/**/build/
+*.apk
