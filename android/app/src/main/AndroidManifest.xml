@@ -3,7 +3,10 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- AR Required: limit Play Store visibility to ARCore-capable devices. -->
+    <!-- Let the ARCore feature, rather than an implied generic camera filter,
+         define hardware compatibility. The app still requests CAMERA at runtime. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature
         android:name="android.hardware.camera.ar"
         android:required="true" />
